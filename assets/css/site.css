@@ -78,7 +78,7 @@ h1 .hl { background: linear-gradient(90deg, var(--accent), #9be3f2 60%, var(--ac
 .btn svg { width: 17px; height: 17px; fill: currentColor; flex: none; }
 .portrait { position: relative; justify-self: end; }
 .portrait img { width: 300px; height: 300px; object-fit: cover; border-radius: 50%; border: 3px solid rgba(94,200,229,.55); box-shadow: 0 0 0 10px rgba(94,200,229,.06), 0 30px 80px rgba(0,0,0,.45); }
-.portrait .badge { position: absolute; bottom: 14px; left: -10px; background: rgba(6,16,31,.92); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.portrait .badge { position: static; margin: 22px auto 0; width: max-content; background: rgba(6,16,31,.92); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
 .portrait .badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 4px rgba(126,211,178,.18); }
 
 /* Stats */
@@ -106,6 +106,20 @@ h3 { font-size: 21px; margin: 0 0 8px; font-weight: 650; }
 .tag { font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); padding: 3px 9px; border-radius: 6px; }
 .card .more { margin-top: 16px; font-size: 14.5px; font-weight: 600; color: var(--accent); }
 .figure-num { color: var(--accent-2); font-weight: 650; }
+
+/* Experience roles */
+.role { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 26px 28px; margin-bottom: 22px; }
+.role-sm { border-left-color: rgba(94,200,229,.4); }
+.role-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: baseline; }
+.role-head .when { font-family: var(--mono); font-size: 14px; color: var(--accent-2); white-space: nowrap; }
+.role .where { color: var(--muted); font-size: 15px; }
+.role-facts { display: grid; grid-template-columns: repeat(2, 1fr); max-width: 640px; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 18px 0 16px; }
+.role-facts div { background: rgba(6,16,31,.6); padding: 12px 16px; }
+.role-facts b { display: block; font-size: 24px; line-height: 1.15; color: var(--accent-2); }
+.role-facts span { font-size: 13.5px; color: var(--muted); }
+.role ul { margin: 12px 0 14px; padding-left: 20px; color: #d3deec; font-size: 16px; }
+.role ul li { margin-bottom: 6px; }
+.role .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* Timeline */
 .timeline { position: relative; margin: 0; padding: 0; list-style: none; }
@@ -167,9 +181,11 @@ footer a { color: var(--muted); }
   .hero .grid { grid-template-columns: 1fr; gap: 32px; }
   .portrait { justify-self: start; order: -1; }
   .portrait img { width: 168px; height: 168px; }
-  .portrait .badge { display: none; }
+  .portrait .badge { margin: 14px 0 0; }
   .cards { grid-template-columns: 1fr; }
   .stats, .facts { grid-template-columns: repeat(2, 1fr); }
+  .role-facts { grid-template-columns: 1fr; }
+  .role { padding: 20px; }
   .two { grid-template-columns: 1fr; }
   .nav ul { gap: 16px; font-size: 14px; }
   .nav ul .hide-sm { display: none; }
