@@ -12,6 +12,13 @@
 <meta name="theme-color" content="#06101f">
 <link rel="alternate" hreflang="en" href="https://mhmmdhaghjoo.github.io/people-analytics/">
 <link rel="alternate" hreflang="de" href="https://mhmmdhaghjoo.github.io/de/people-analytics/">
+<link rel="canonical" href="https://mhmmdhaghjoo.github.io/people-analytics/">
+<link rel="alternate" hreflang="x-default" href="https://mhmmdhaghjoo.github.io/people-analytics/">
+<meta property="og:description" content="Case study: an HR reporting pipeline in Python, PostgreSQL and Power BI on synthetic data. Cleaning, eight data checks, a resignation-risk model and a pay-gap analysis.">
+<meta property="og:url" content="https://mhmmdhaghjoo.github.io/people-analytics/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
@@ -74,7 +81,7 @@
       <div class="callout"><p>The checks paid off while I was building the project. The leaver count in the exit table did not match the source file: nine people who left in January 2024, before the first export, had been dropped silently by an inner join. A check caught it, and they are now kept and counted.</p></div>
 
       <h2>The resignation model</h2>
-      <p>The features come from a SQL function that returns only what was known on a cutoff date, plus whether the person resigned in the next twelve months. I trained on three quarter-end dates in 2024 and tested on 31 December 2024. A random split would have put the same person in both the training and the test data, and the test score would have looked better than it is.</p>
+      <p>The features come from a SQL function that returns only what was known on a cutoff date, plus whether the person resigned in the next twelve months. I trained on three quarter-end dates in 2024 and tested on 31 December 2024. A random split would have put the same person in both the training and the test data, and the test score would have looked better than it is. The time split is not fully clean either: the outcome windows of the last training date and the test date overlap by nine months, and I picked the better model on this test, so 0.74 is an upper estimate.</p>
       <p>On that later date the model has an AUC of 0.74. The 20 % of employees it rates highest include 43 % of the people who resigned, against 28 % for a simple department average.</p>
 
       <figure class="shot">
