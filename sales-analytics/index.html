@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales analytics · Mohammad Haghjoo</title>
+<meta name="description" content="Case study: a yearly sales review in Python on about one million public invoice lines. KPIs, price-volume-mix, ABC/XYZ, customer segments, forecast test and plan vs actual.">
+<meta property="og:title" content="Sales analytics · case study">
+<meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/sales_bridge.jpg">
+<meta name="theme-color" content="#06101f">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="mark">MH</span>Mohammad Haghjoo</a>
+    <ul>
+      <li><a href="../#projects" aria-current="page">Projects</a></li>
+      <li class="hide-sm"><a href="../#experience">Experience</a></li>
+      <li><a href="../cv/">CV</a></li>
+      <li><a href="../#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="cs-hero">
+    <div class="wrap">
+      <div class="crumb"><a href="../#projects">Projects</a> / Sales analytics</div>
+      <h1>Sales analytics</h1>
+      <p class="lead">The yearly sales review of an online wholesaler, done in Python on two years of real, public invoice data: what changed, why, which customers carry the business, and how good a plan could have been.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/mhmmdhaghjoo/sales-analytics">Notebooks on GitHub</a>
+      </div>
+      <div class="facts">
+        <div><b>~1 M</b><span>invoice lines, two sales years</span></div>
+        <div><b>+1.9 %</b><span>net sales, with 7 % fewer units</span></div>
+        <div><b>22 %</b><span>of products make 80 % of sales</span></div>
+        <div><b>7 %</b><span>monthly error of the best plan</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <article class="article">
+      <h2>The question</h2>
+      <p>A sales manager at the end of the year wants a short list of answers. Did we grow? What drove the change: price, volume or the product range? Which customers carry the business? And for next year, which way of planning would actually have worked?</p>
+      <p>This project answers those questions on the Online Retail II data set from the UCI Machine Learning Repository: two years of invoices from a UK online wholesaler, about one million lines. Unlike my other two projects, this is real data, published under CC BY 4.0.</p>
+
+      <figure class="shot">
+        <img src="../assets/img/sales_bridge.jpg" width="1386" height="692" alt="Net sales bridge from one sales year to the next, split into volume, price, mix and new products" loading="lazy">
+        <figcaption>Net sales bridge: the existing range lost volume, new products made up for it.</figcaption>
+      </figure>
+
+      <h2>Two views of the same data</h2>
+      <p>The first decision was about cleaning. Sales reporting has to keep guest orders and cancellations, because net sales are invoiced minus cancelled. Customer analysis needs a customer number, so it drops both. I built two views of the data, each with its own cleaning rules, and both log how many rows each rule removes.</p>
+      <p>I also defined the sales year as December to November, so each Christmas season stays in one year. With calendar years, the most important season would have been cut in half.</p>
+
+      <h2>The approach</h2>
+      <p>Five notebooks, each saved with its outputs so GitHub shows every table and chart:</p>
+      <ol>
+        <li>KPIs per sales year: net sales, orders, order value, cancellations and countries.</li>
+        <li>A price-volume-mix bridge and an ABC/XYZ analysis of the range. The bridge parts must add up to the total change, and a test checks that.</li>
+        <li>Cohort retention and RFM segments with k-means.</li>
+        <li>Who buys in the next six months: regression and classification, compared with simple rules.</li>
+        <li>Three forecast methods tested on a half-year they had not seen, then plan against actual by month and country.</li>
+      </ol>
+
+      <h2>A number that was wrong at first</h2>
+      <div class="callout"><p>The reported cancellation rate rose from 2.6 % to 3.1 %, which looked like a problem worth a slide. Before reporting it, I looked at the largest cancellations. One order of 74,215 jars was entered and cancelled within 16 minutes. Without same-day reversals, the rate actually fell, from 1.8 % to 1.6 %.</p></div>
+      <p>The same habit helped with the bridge. New products brought £1.9 M, which could have been old products under new codes. A check on the product descriptions shows that this explains only about 1 % of the effect.</p>
+
+      <h2>Results</h2>
+      <ul>
+        <li>Net sales grew 1.9 %, but units fell 7 % and orders 4 %. Growth came from bigger orders (+7 % order value) and from exports (+14 %). The UK, 84 % of sales, stood still.</li>
+        <li>The existing range lost £1.4 M in volume; new products brought £1.9 M. Price changes played almost no part.</li>
+        <li>22 % of products make 80 % of sales, and only a third of those sell steadily. Half of the range makes 5 %.</li>
+        <li>One customer in five brings 73 % of revenue, and a third of customers bought once and never came back.</li>
+      </ul>
+
+      <figure class="shot">
+        <img src="../assets/img/sales_forecast.jpg" width="1400" height="686" alt="Forecast backtest: actual monthly sales against three forecast methods for June to November" loading="lazy">
+        <figcaption>Forecast test on June to November, planned "on 31 May" with data up to that day only.</figcaption>
+      </figure>
+
+      <h2>The forecast test</h2>
+      <p>I made the plan as if it were 31 May and compared it with June to November. The simplest method, "same month last year", beat a trend plan and a regression on daily sales: 7 % average monthly error against 11–12 %. Extrapolating the weak spring would have planned the Christmas season too low. In the end, June to November came in 6.6 % above plan; September alone was 20 % above, and exports caused half of the difference while being 16 % of sales.</p>
+
+      <h2>Limits</h2>
+      <p>Two years of data give only one full year-on-year comparison and one backtest window, so the forecast ranking could change with another year. The data has no costs, so the review is about sales, not margin.</p>
+
+      <h2>What I'd do next</h2>
+      <p>I would put the KPI table and the plan-versus-actual view into a small Power BI report on top of the cleaned data, so the sales manager can filter by country and month without opening a notebook. I would also repeat the forecast test on several cutoff dates to see whether "same month last year" wins consistently.</p>
+
+      <div class="cs-nav">
+        <a href="../people-analytics/">← People analytics</a>
+        <a href="../">All projects →</a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mohammad Haghjoo · <a href="https://www.linkedin.com/in/mhmmdhaghjoo/">LinkedIn</a> · <a href="https://github.com/mhmmdhaghjoo">GitHub</a></span>
+    <span>Data: Chen, D. (2012), Online Retail II, UCI ML Repository, CC BY 4.0 · <a href="https://github.com/mhmmdhaghjoo/sales-analytics">Repository</a></span>
+  </div>
+</footer>
+</body>
+</html>

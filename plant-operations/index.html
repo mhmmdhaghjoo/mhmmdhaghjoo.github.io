@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plant operations dashboard · Mohammad Haghjoo</title>
+<meta name="description" content="Case study: a Power BI report on PostgreSQL for a fictional nitrogen-fertilizer plant. Production against plan, downtime and energy use on two years of synthetic data.">
+<meta property="og:title" content="Plant operations dashboard · case study">
+<meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/plant_overview.jpg">
+<meta name="theme-color" content="#06101f">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="mark">MH</span>Mohammad Haghjoo</a>
+    <ul>
+      <li><a href="../#projects" aria-current="page">Projects</a></li>
+      <li class="hide-sm"><a href="../#experience">Experience</a></li>
+      <li><a href="../cv/">CV</a></li>
+      <li><a href="../#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="cs-hero">
+    <div class="wrap">
+      <div class="crumb"><a href="../#projects">Projects</a> / Plant operations dashboard</div>
+      <h1>Plant operations dashboard</h1>
+      <p class="lead">A management report for a fictional nitrogen-fertilizer plant: production against plan, downtime and energy use, built with PostgreSQL and Power BI on two years of synthetic data.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/mhmmdhaghjoo/plant-operations-dashboard">Code and report on GitHub</a>
+      </div>
+      <div class="facts">
+        <div><b>2 years</b><span>of synthetic daily data</span></div>
+        <div><b>3 pages</b><span>one per manager's question</span></div>
+        <div><b>24</b><span>DAX measures</span></div>
+        <div><b>2 calendars</b><span>Jalali and Gregorian in one model</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <article class="article">
+      <h2>The question</h2>
+      <p>For five years I worked on the databases and reports of a petrochemical plant. The questions managers asked were rarely complicated. The plant manager wanted to know whether we were on plan this month and, if not, which unit and why. The maintenance manager wanted to know which failures to fix first. The energy manager wanted to know why gas per tonne was above the norm.</p>
+      <p>I rebuilt that kind of reporting from scratch, in the open. No employer data is used: the plant, its units and every number are generated. The project is about the method, from raw exports to a report a manager can read in two minutes.</p>
+
+      <figure class="shot">
+        <img src="../assets/img/plant_overview.jpg" width="1400" height="787" alt="Overview page: monthly production against plan per unit, KPI cards and a findings box" loading="lazy">
+        <figcaption>Overview page: are we on plan, and if not, where is the gap?</figcaption>
+      </figure>
+
+      <h2>The data</h2>
+      <p>The generator writes the files a real plant would export, with their real habits. The shift log is typed in by supervisors, with Jalali dates as text, and about 4 % of the rows use Persian digits. The energy meters export ISO dates. The downtime log records start and end timestamps, and some stops run across midnight. There are duplicate shift entries and unit codes such as <code>nh3</code>, <code> NH3</code> and <code>A.N.</code> for the same unit.</p>
+      <p>Everything lands in a staging schema as text, exactly as exported. A transform script then cleans it into a star schema in PostgreSQL. The main table has one row per unit per day: production, operating hours, unplanned downtime, gas, power and steam. Around it sit a date table with both calendars, a unit table with design capacity and energy norms, the downtime events and the monthly plan.</p>
+
+      <h2>The hard part: two calendars</h2>
+      <p>The plant plans in Jalali months, and its fiscal year starts around 21 March. Power BI thinks in Gregorian months. A Jalali month never lines up with a Gregorian one, and Power BI's built-in time intelligence quietly uses the Gregorian calendar. A "previous month" measure would have compared the wrong days without any error message.</p>
+      <p>What I did:</p>
+      <ul>
+        <li>A calendar table with one row per day that holds both calendars. Text dates are joined to this table, not parsed, so every Jalali date maps to exactly one Gregorian date.</li>
+        <li>Persian digits are translated in SQL with <code>translate()</code> before the join, and a data check confirms that no row is left unmatched. Before this fix, those rows simply disappeared from the totals.</li>
+        <li>The monthly plan keeps its own grain. It has no relationship to the date table; a DAX measure passes the visible Jalali months to it with <code>TREATAS</code>.</li>
+        <li>Time intelligence uses a month index (<code>jalali_year * 12 + jalali_month</code>), so "previous month" means the previous Jalali month.</li>
+      </ul>
+
+      <h2>The report</h2>
+      <p>Each of the three pages answers one manager's question and follows the same layout: slicers in a header band, a row of KPI cards, two main charts, the detail, and a short text box with the findings. Red, amber and teal mean the same thing on every page (below plan, close to plan, on plan), and the thresholds live in DAX measures, so they are defined once in the model.</p>
+      <p>I kept the report as a Power BI project (PBIP). The model and every visual are text files, so a change to a measure shows up in Git like any other code change.</p>
+
+      <figure class="shot">
+        <img src="../assets/img/plant_downtime.jpg" width="1400" height="787" alt="Downtime page with a Pareto chart of lost tonnes by cause and a bubble chart of stop frequency against duration" loading="lazy">
+        <figcaption>Downtime page: causes ranked by tonnes lost, not by number of stops.</figcaption>
+      </figure>
+
+      <h2>What the data shows</h2>
+      <ul>
+        <li>Ammonia and urea finish each year 2–3 % below plan. The worst months are Azar and Dey (December to January).</li>
+        <li>The largest unplanned loss is winter feed-gas curtailment: about 22,000 t in fiscal year 1403. That is more than all mechanical failures together (about 13,600 t).</li>
+        <li>Instrumentation trips are the most frequent stops (21 in that year), but they are short. Mechanical failures cost more tonnes.</li>
+        <li>On days with a stop or restart, the ammonia plant uses about 10 % more gas per tonne (991 against 905 Nm³/t).</li>
+      </ul>
+      <div class="callout"><p>The surprise for me was how much the ranking changes when downtime is measured in tonnes instead of events. Counted by events, instrumentation looks like the main problem. Counted by tonnes, the biggest loss is not a maintenance issue at all. It is a planning issue: winter gas cuts belong in the monthly plan and in sales commitments.</p></div>
+
+      <h2>Limits</h2>
+      <p>The data is generated, so patterns like the winter gas cuts are built into the generator. The report finds them again; it does not discover anything about a real plant. Lost tonnes are an estimate (hours down × design capacity × 93 %), and the plan is compared at Jalali-month level, so a filter on part of a month still shows the whole month's plan.</p>
+
+      <h2>What I'd do next</h2>
+      <p>I would move the same model into Microsoft Fabric: the staging and core schemas as Lakehouse tables, the transform as a notebook, and the report on a semantic model with scheduled refresh. I would also add a row-level security role per unit, so each unit manager sees their own plant first.</p>
+
+      <div class="cs-nav">
+        <a href="../">← All projects</a>
+        <a href="../people-analytics/">Next: People analytics →</a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mohammad Haghjoo · <a href="https://www.linkedin.com/in/mhmmdhaghjoo/">LinkedIn</a> · <a href="https://github.com/mhmmdhaghjoo">GitHub</a></span>
+    <span>Synthetic data · <a href="https://github.com/mhmmdhaghjoo/plant-operations-dashboard">Repository</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People analytics · Mohammad Haghjoo</title>
+<meta name="description" content="Case study: an HR reporting pipeline in Python, PostgreSQL and Power BI on synthetic data. Cleaning, eight data checks, a resignation-risk model and a pay-gap analysis.">
+<meta property="og:title" content="People analytics · case study">
+<meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/people_overview.jpg">
+<meta name="theme-color" content="#06101f">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="mark">MH</span>Mohammad Haghjoo</a>
+    <ul>
+      <li><a href="../#projects" aria-current="page">Projects</a></li>
+      <li class="hide-sm"><a href="../#experience">Experience</a></li>
+      <li><a href="../cv/">CV</a></li>
+      <li><a href="../#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="cs-hero">
+    <div class="wrap">
+      <div class="crumb"><a href="../#projects">Projects</a> / People analytics</div>
+      <h1>People analytics</h1>
+      <p class="lead">An HR reporting pipeline for a fictional manufacturer with about 800 employees: Python cleans the exports, PostgreSQL holds the model and the checks, Power BI reports on it.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/mhmmdhaghjoo/people-analytics">Code, notebook and report on GitHub</a>
+      </div>
+      <div class="facts">
+        <div><b>24</b><span>monthly exports, two formats</span></div>
+        <div><b>8</b><span>data checks before reporting</span></div>
+        <div><b>0.74</b><span>AUC on a later date</span></div>
+        <div><b>5 pages</b><span>in the Power BI report</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <article class="article">
+      <h2>The question</h2>
+      <p>HR teams usually get their numbers from monthly exports of the HR system. The questions are simple to ask and easy to get wrong: how many people leave, where, and when? Is absence higher in shift work? Can we see resignations coming? Is there a gender pay gap once job level is taken into account?</p>
+      <p>I wanted to build the whole chain the way it would run in a company, with the boring parts included: messy exports, a database, checks that stop a bad load, the analysis, and a report that HR and managers can use. The company and its people are generated, so the numbers describe this fictional company only.</p>
+
+      <figure class="shot">
+        <img src="../assets/img/people_overview.jpg" width="1400" height="798" alt="Power BI overview page with headcount, turnover and absence cards, hires and leavers by month and a department scorecard" loading="lazy">
+        <figcaption>Overview page: headcount, turnover and absence, with a scorecard per department.</figcaption>
+      </figure>
+
+      <h2>The data</h2>
+      <p>The HR system "changed" in January 2025, so the 24 exports come in two formats. In 2024 the files use commas, English headers and ISO dates. In 2025 they use semicolons, German headers, <code>dd.mm.yyyy</code> dates and decimal commas. Gender is coded <code>m/w/d</code> in one year and <code>M/F/D</code> in the other. 659 department names have stray spaces or odd spellings, and July 2024 was partly exported twice.</p>
+      <p>The cleaning step in Python detects the format of each file and maps it to one schema. An unknown code stops the load instead of turning into a blank. Every fix is counted in a load log table, so the numbers can be checked in SQL later.</p>
+
+      <h2>The approach</h2>
+      <ol>
+        <li><strong>Star schema in PostgreSQL.</strong> Dimensions for date, department and employee; facts for headcount, hires, exits and absence.</li>
+        <li><strong>Eight data checks.</strong> They run after every load, and the run stops if one fails. The most useful one compares stock and flow: each month's closing headcount must equal last month's headcount plus hires minus leavers.</li>
+        <li><strong>Analysis in Python.</strong> A resignation-risk model and a pay-gap regression read from the database and write their results back to a mart schema.</li>
+        <li><strong>Power BI.</strong> Five pages for HR and managers on a model with 24 DAX measures, stored as a Power BI project so changes are visible in Git.</li>
+      </ol>
+      <p>One command runs the whole chain in about five seconds, and six pytest tests cover the cleaning and analysis helpers.</p>
+      <div class="callout"><p>The checks paid off while I was building the project. The leaver count in the exit table did not match the source file: nine people who left in January 2024, before the first export, had been dropped silently by an inner join. A check caught it, and they are now kept and counted.</p></div>
+
+      <h2>The resignation model</h2>
+      <p>The features come from a SQL function that returns only what was known on a cutoff date, plus whether the person resigned in the next twelve months. I trained on three quarter-end dates in 2024 and tested on 31 December 2024. A random split would have put the same person in both the training and the test data, and the test score would have looked better than it is.</p>
+      <p>On that later date the model has an AUC of 0.74. The 20 % of employees it rates highest include 43 % of the people who resigned, against 28 % for a simple department average.</p>
+
+      <figure class="shot">
+        <img src="../assets/img/people_gains.jpg" width="1012" height="804" alt="Gains chart: share of resignations found against share of employees contacted, model against department average" loading="lazy">
+        <figcaption>Tested on a later date: how many resignations the top-rated group contains.</figcaption>
+      </figure>
+
+      <p>Gender and age are not used for scoring, and the model is checked against both. Leaving age out has a cost: the model rates people over 55 about four times too high (8.7 % predicted, 2.4 % actual). I show this in the report instead of hiding it. Whether to add age back is a decision for HR and the works council, not for the analyst alone.</p>
+
+      <h2>Results</h2>
+      <ul>
+        <li>Turnover fell from 18.1 % in 2024 to 14.3 % in 2025.</li>
+        <li>A third of resignations (63 of 185) happen in the first year, which points to hiring and onboarding.</li>
+        <li>Absence is 6.3 % of planned days overall and 7.1 % in shift work, and January is about twice August.</li>
+        <li>The gender pay gap is 4.8 % raw and 1.9 % adjusted (95 % interval 0.6–3.1 %) for the same job level, department, tenure and age. Most of the raw gap comes from fewer women at the top levels.</li>
+      </ul>
+
+      <h2>Limits</h2>
+      <p>About 100 resignations a year are too few to pin down most drivers. In the logit with clustered standard errors only one effect is clear: people over 55 resign less. The notebook says so plainly. The adjusted pay gap also controls for job level, which hides any difference in promotions, so both the raw and the adjusted figure are reported.</p>
+
+      <h2>What I'd do next</h2>
+      <p>I would schedule the pipeline and send the check results to the report itself, so HR can see the date of the last good load on every page. With real data, I would also add a survival model for time to resignation, which fits the "first year" finding better than a twelve-month yes or no.</p>
+
+      <div class="cs-nav">
+        <a href="../plant-operations/">← Plant operations dashboard</a>
+        <a href="../sales-analytics/">Next: Sales analytics →</a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mohammad Haghjoo · <a href="https://www.linkedin.com/in/mhmmdhaghjoo/">LinkedIn</a> · <a href="https://github.com/mhmmdhaghjoo">GitHub</a></span>
+    <span>Synthetic data · <a href="https://github.com/mhmmdhaghjoo/people-analytics">Repository</a></span>
+  </div>
+</footer>
+</body>
+</html>
