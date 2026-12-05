@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plant operations dashboard · Mohammad Haghjoo</title>
+<meta name="description" content="Fallstudie: ein Power-BI-Bericht auf PostgreSQL für ein fiktives Stickstoffdünger-Werk. Produktion gegen Plan, Stillstände und Energieverbrauch auf zwei Jahren synthetischer Daten.">
+<meta property="og:title" content="Plant operations dashboard · Fallstudie">
+<meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/og_plant.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="theme-color" content="#06101f">
+<link rel="alternate" hreflang="en" href="https://mhmmdhaghjoo.github.io/plant-operations/">
+<link rel="alternate" hreflang="de" href="https://mhmmdhaghjoo.github.io/de/plant-operations/">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<nav class="nav" aria-label="Hauptmenü">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="mark">MH</span>Mohammad Haghjoo</a>
+    <ul>
+      <li class="hide-sm"><a href="../#experience">Erfahrung</a></li>
+      <li><a href="../#projects" aria-current="page">Projekte</a></li>
+      <li><a href="../cv/">Lebenslauf</a></li>
+      <li class="hide-sm"><a href="../#contact">Kontakt</a></li>
+      <li><a class="lang" href="../../plant-operations/" hreflang="en" lang="en">EN</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="cs-hero">
+    <div class="wrap">
+      <div class="crumb"><a href="../#projects">Projekte</a> / Plant operations dashboard</div>
+      <h1>Plant operations dashboard</h1>
+      <p class="lead">Ein Management-Bericht für ein fiktives Stickstoffdünger-Werk: Produktion gegen Plan, Stillstände und Energieverbrauch, gebaut mit PostgreSQL und Power BI auf zwei Jahren synthetischer Daten.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/mhmmdhaghjoo/plant-operations-dashboard">Code und Bericht auf GitHub</a>
+      </div>
+      <div class="facts">
+        <div><b>2 Jahre</b><span>synthetische Tagesdaten</span></div>
+        <div><b>3 Seiten</b><span>eine pro Frage eines Managers</span></div>
+        <div><b>24</b><span>DAX-Measures</span></div>
+        <div><b>2 Kalender</b><span>persisch (Dschalali) und gregorianisch in einem Modell</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <article class="article">
+      <h2>Die Frage</h2>
+      <p>Fünf Jahre lang habe ich an den Datenbanken und Berichten eines Petrochemie-Werks gearbeitet. Die Fragen der Manager waren selten kompliziert. Der Werksleiter wollte wissen, ob wir diesen Monat im Plan liegen und, wenn nicht, in welcher Anlage und warum. Der Instandhaltungsleiter wollte wissen, welche Ausfälle er zuerst beheben soll. Der Energiemanager wollte wissen, warum der Gasverbrauch pro Tonne über der Norm lag.</p>
+      <p>Diese Art von Reporting habe ich hier neu und öffentlich aufgebaut. Es werden keine Daten eines Arbeitgebers verwendet: Das Werk, seine Anlagen und alle Zahlen sind generiert. Es geht um die Methode, von rohen Exporten bis zu einem Bericht, den ein Manager in zwei Minuten lesen kann.</p>
+
+      <figure class="shot">
+        <img src="../../assets/img/plant_overview.jpg" width="1400" height="787" alt="Übersichtsseite: monatliche Produktion gegen Plan je Anlage, KPI-Karten und ein Textfeld mit den Ergebnissen" loading="lazy">
+        <figcaption>Übersichtsseite: Liegen wir im Plan, und wenn nicht, wo ist die Lücke?</figcaption>
+      </figure>
+
+      <h2>Die Daten</h2>
+      <p>Der Generator schreibt die Dateien, die ein echtes Werk exportieren würde, mit ihren typischen Eigenheiten. Das Schichtbuch wird von Schichtleitern eingetippt, mit persischen Datumsangaben als Text, und etwa 4 % der Zeilen enthalten persische Ziffern. Die Energiezähler exportieren ISO-Datumsangaben. Das Stillstandsprotokoll speichert Start- und Endzeit, und manche Stillstände gehen über Mitternacht. Es gibt doppelte Schichteinträge und Anlagencodes wie <code>nh3</code>, <code> NH3</code> und <code>A.N.</code> für dieselbe Anlage.</p>
+      <p>Alles landet zuerst als Text in einem Staging-Schema, genau so wie exportiert. Ein Transformationsskript bereinigt es dann zu einem Sternschema in PostgreSQL. Die Haupttabelle hat eine Zeile pro Anlage und Tag: Produktion, Betriebsstunden, ungeplante Stillstände, Gas, Strom und Dampf. Dazu kommen eine Datumstabelle mit beiden Kalendern, eine Anlagentabelle mit Auslegungskapazität und Energienormen, die Stillstandsereignisse und der Monatsplan.</p>
+
+      <h2>Der schwierige Teil: zwei Kalender</h2>
+      <p>Das Werk plant in persischen Monaten, und sein Geschäftsjahr beginnt um den 21. März. Power BI denkt in gregorianischen Monaten. Ein persischer Monat passt nie genau auf einen gregorianischen, und die eingebaute Zeitintelligenz von Power BI nutzt still den gregorianischen Kalender. Ein Measure für den "Vormonat" hätte die falschen Tage verglichen, ohne jede Fehlermeldung.</p>
+      <p>Meine Lösung:</p>
+      <ul>
+        <li>Eine Kalendertabelle mit einer Zeile pro Tag, die beide Kalender enthält. Text-Datumsangaben werden mit dieser Tabelle verknüpft, nicht geparst. So gehört jedes persische Datum zu genau einem gregorianischen Datum.</li>
+        <li>Persische Ziffern werden vor dem Join in SQL mit <code>translate()</code> umgewandelt, und eine Datenprüfung bestätigt, dass keine Zeile ohne Treffer bleibt. Vor dieser Korrektur verschwanden diese Zeilen einfach aus den Summen.</li>
+        <li>Der Monatsplan behält seine eigene Granularität. Er hat keine Beziehung zur Datumstabelle; ein DAX-Measure übergibt ihm die sichtbaren persischen Monate mit <code>TREATAS</code>.</li>
+        <li>Die Zeitintelligenz nutzt einen Monatsindex (<code>jalali_year * 12 + jalali_month</code>). Damit bedeutet "Vormonat" den vorherigen persischen Monat.</li>
+      </ul>
+
+      <h2>Der Bericht</h2>
+      <p>Jede der drei Seiten beantwortet die Frage eines Managers und folgt demselben Aufbau: Filter in einer Kopfzeile, eine Reihe KPI-Karten, zwei Hauptdiagramme, die Details und ein kurzes Textfeld mit den Ergebnissen. Rot, Gelb und Türkis bedeuten auf jeder Seite dasselbe (unter Plan, knapp am Plan, im Plan). Die Schwellenwerte liegen in DAX-Measures und sind damit nur einmal im Modell definiert.</p>
+      <p>Den Bericht habe ich als Power-BI-Projekt (PBIP) gespeichert. Das Modell und jedes Visual sind Textdateien, deshalb erscheint die Änderung eines Measures in Git wie jede andere Codeänderung.</p>
+
+      <figure class="shot">
+        <img src="../../assets/img/plant_downtime.jpg" width="1400" height="787" alt="Stillstandsseite mit einem Pareto-Diagramm der verlorenen Tonnen nach Ursache und einem Blasendiagramm aus Häufigkeit und Dauer der Stillstände" loading="lazy">
+        <figcaption>Stillstandsseite: Ursachen nach verlorenen Tonnen sortiert, nicht nach Anzahl der Stillstände.</figcaption>
+      </figure>
+
+      <h2>Was die Daten zeigen</h2>
+      <ul>
+        <li>Ammoniak und Harnstoff schließen jedes Jahr 2–3 % unter Plan ab. Die schlechtesten Monate sind Azar und Dey (Dezember bis Januar).</li>
+        <li>Der größte ungeplante Verlust ist die Kürzung des Erdgases im Winter: etwa 22.000 t im Geschäftsjahr 1403. Das ist mehr als alle mechanischen Ausfälle zusammen (etwa 13.600 t).</li>
+        <li>Auslösungen der Messtechnik sind die häufigsten Stillstände (21 in diesem Jahr), aber sie sind kurz. Mechanische Ausfälle kosten mehr Tonnen.</li>
+        <li>An Tagen mit Stillstand oder Wiederanfahren verbraucht die Ammoniakanlage etwa 10 % mehr Gas pro Tonne (991 statt 905 Nm³/t).</li>
+      </ul>
+      <div class="callout"><p>Überrascht hat mich, wie stark sich die Rangfolge ändert, wenn man Stillstände in Tonnen statt in Ereignissen misst. Nach Ereignissen sieht die Messtechnik wie das Hauptproblem aus. Nach Tonnen ist der größte Verlust gar kein Instandhaltungsproblem, sondern ein Planungsproblem: Die Gaskürzungen im Winter gehören in den Monatsplan und in die Vertriebszusagen.</p></div>
+
+      <h2>Grenzen</h2>
+      <p>Die Daten sind generiert, deshalb sind Muster wie die Gaskürzungen im Winter im Generator angelegt. Der Bericht findet sie wieder; er entdeckt nichts über ein echtes Werk. Verlorene Tonnen sind eine Schätzung (Ausfallstunden × Auslegungskapazität × 93 %), und der Plan wird auf Ebene der persischen Monate verglichen. Ein Filter auf einen Teil eines Monats zeigt deshalb trotzdem den Plan des ganzen Monats.</p>
+
+      <h2>Was ich als Nächstes tun würde</h2>
+      <p>Ich würde dasselbe Modell nach Microsoft Fabric bringen: Staging- und Core-Schema als Lakehouse-Tabellen, die Transformation als Notebook und den Bericht auf einem semantischen Modell mit geplanter Aktualisierung. Außerdem würde ich eine Rolle für Sicherheit auf Zeilenebene pro Anlage hinzufügen, damit jeder Anlagenleiter zuerst seine eigene Anlage sieht.</p>
+
+      <div class="cs-nav">
+        <a href="../">← Alle Projekte</a>
+        <a href="../people-analytics/">Weiter: People analytics →</a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mohammad Haghjoo · <a href="https://www.linkedin.com/in/mhmmdhaghjoo/">LinkedIn</a> · <a href="https://github.com/mhmmdhaghjoo">GitHub</a></span>
+    <span>Synthetische Daten · <a href="https://github.com/mhmmdhaghjoo/plant-operations-dashboard">Repository</a></span>
+  </div>
+</footer>
+</body>
+</html>

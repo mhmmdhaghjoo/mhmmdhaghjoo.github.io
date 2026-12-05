@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People analytics · Mohammad Haghjoo</title>
+<meta name="description" content="Fallstudie: eine HR-Reporting-Pipeline mit Python, PostgreSQL und Power BI auf synthetischen Daten. Bereinigung, acht Datenprüfungen, ein Kündigungsrisiko-Modell und eine Analyse der Entgeltlücke.">
+<meta property="og:title" content="People analytics · Fallstudie">
+<meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/og_people.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="theme-color" content="#06101f">
+<link rel="alternate" hreflang="en" href="https://mhmmdhaghjoo.github.io/people-analytics/">
+<link rel="alternate" hreflang="de" href="https://mhmmdhaghjoo.github.io/de/people-analytics/">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<nav class="nav" aria-label="Hauptmenü">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="mark">MH</span>Mohammad Haghjoo</a>
+    <ul>
+      <li class="hide-sm"><a href="../#experience">Erfahrung</a></li>
+      <li><a href="../#projects" aria-current="page">Projekte</a></li>
+      <li><a href="../cv/">Lebenslauf</a></li>
+      <li class="hide-sm"><a href="../#contact">Kontakt</a></li>
+      <li><a class="lang" href="../../people-analytics/" hreflang="en" lang="en">EN</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="cs-hero">
+    <div class="wrap">
+      <div class="crumb"><a href="../#projects">Projekte</a> / People analytics</div>
+      <h1>People analytics</h1>
+      <p class="lead">Eine HR-Reporting-Pipeline für einen fiktiven Hersteller mit etwa 800 Beschäftigten: Python bereinigt die Exporte, PostgreSQL enthält das Modell und die Prüfungen, Power BI berichtet darauf.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/mhmmdhaghjoo/people-analytics">Code, Notebook und Bericht auf GitHub</a>
+      </div>
+      <div class="facts">
+        <div><b>24</b><span>monatliche Exporte in zwei Formaten</span></div>
+        <div><b>8</b><span>Datenprüfungen vor dem Reporting</span></div>
+        <div><b>0,74</b><span>AUC auf einem späteren Stichtag</span></div>
+        <div><b>5 Seiten</b><span>im Power-BI-Bericht</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <article class="article">
+      <h2>Die Frage</h2>
+      <p>HR-Teams bekommen ihre Zahlen meist aus monatlichen Exporten des HR-Systems. Die Fragen sind leicht zu stellen und leicht falsch zu beantworten: Wie viele Personen gehen, wo und wann? Sind die Fehlzeiten in der Schichtarbeit höher? Können wir Kündigungen vorhersehen? Gibt es eine Entgeltlücke zwischen Frauen und Männern, wenn man die Hierarchiestufe berücksichtigt?</p>
+      <p>Ich wollte die ganze Kette so aufbauen, wie sie in einem Unternehmen laufen würde, auch mit den langweiligen Teilen: unordentliche Exporte, eine Datenbank, Prüfungen, die einen fehlerhaften Ladelauf stoppen, die Analyse und ein Bericht, den HR und Führungskräfte nutzen können. Das Unternehmen und seine Beschäftigten sind generiert, die Zahlen beschreiben also nur dieses fiktive Unternehmen.</p>
+
+      <figure class="shot">
+        <img src="../../assets/img/people_overview.jpg" width="1400" height="798" alt="Power-BI-Übersichtsseite mit Karten für Personalbestand, Fluktuation und Fehlzeiten, Ein- und Austritten pro Monat und einer Übersicht je Abteilung" loading="lazy">
+        <figcaption>Übersichtsseite: Personalbestand, Fluktuation und Fehlzeiten, mit einer Übersicht je Abteilung.</figcaption>
+      </figure>
+
+      <h2>Die Daten</h2>
+      <p>Das HR-System wurde im Januar 2025 "gewechselt", deshalb kommen die 24 Exporte in zwei Formaten. 2024 nutzen die Dateien Kommas, englische Spaltennamen und ISO-Datumsangaben. 2025 nutzen sie Semikolons, deutsche Spaltennamen, Datumsangaben im Format <code>dd.mm.yyyy</code> und Dezimalkommas. Das Geschlecht ist in einem Jahr als <code>m/w/d</code> codiert, im anderen als <code>M/F/D</code>. 659 Abteilungsnamen haben überflüssige Leerzeichen oder abweichende Schreibweisen, und der Juli 2024 wurde teilweise doppelt exportiert.</p>
+      <p>Der Bereinigungsschritt in Python erkennt das Format jeder Datei und überführt sie in ein einheitliches Schema. Ein unbekannter Code stoppt den Ladelauf, statt zu einem leeren Wert zu werden. Jede Korrektur wird in einer Ladeprotokoll-Tabelle gezählt, damit die Zahlen später in SQL geprüft werden können.</p>
+
+      <h2>Das Vorgehen</h2>
+      <ol>
+        <li><strong>Sternschema in PostgreSQL.</strong> Dimensionen für Datum, Abteilung und Beschäftigte; Fakten für Personalbestand, Eintritte, Austritte und Fehlzeiten.</li>
+        <li><strong>Acht Datenprüfungen.</strong> Sie laufen nach jedem Ladelauf, und der Lauf stoppt, wenn eine fehlschlägt. Die nützlichste vergleicht Bestand und Bewegung: Der Personalbestand am Monatsende muss dem Bestand des Vormonats plus Eintritte minus Austritte entsprechen.</li>
+        <li><strong>Analyse in Python.</strong> Ein Kündigungsrisiko-Modell und eine Regression zur Entgeltlücke lesen aus der Datenbank und schreiben ihre Ergebnisse in ein Mart-Schema zurück.</li>
+        <li><strong>Power BI.</strong> Fünf Seiten für HR und Führungskräfte auf einem Modell mit 24 DAX-Measures, gespeichert als Power-BI-Projekt, damit Änderungen in Git sichtbar sind.</li>
+      </ol>
+      <p>Ein Befehl führt die ganze Kette in etwa fünf Sekunden aus, und sechs pytest-Tests decken die Hilfsfunktionen für Bereinigung und Analyse ab.</p>
+      <div class="callout"><p>Die Prüfungen haben sich schon während des Projekts gelohnt. Die Zahl der Austritte in der Austrittstabelle stimmte nicht mit der Quelldatei überein: Neun Personen, die im Januar 2024 vor dem ersten Export ausgeschieden waren, hatte ein Inner Join still entfernt. Eine Prüfung hat das entdeckt, und sie werden jetzt behalten und gezählt.</p></div>
+
+      <h2>Das Kündigungsmodell</h2>
+      <p>Die Merkmale kommen aus einer SQL-Funktion, die nur das liefert, was an einem Stichtag bekannt war, und dazu, ob die Person in den nächsten zwölf Monaten gekündigt hat. Trainiert habe ich auf drei Quartalsenden 2024, getestet auf dem 31. Dezember 2024. Eine zufällige Aufteilung hätte dieselbe Person in Trainings- und Testdaten gebracht, und das Testergebnis hätte besser ausgesehen, als es ist.</p>
+      <p>Auf diesem späteren Stichtag erreicht das Modell eine AUC von 0,74. Die 20 % der Beschäftigten mit dem höchsten Risikowert enthalten 43 % der Personen, die gekündigt haben, gegenüber 28 % bei einem einfachen Abteilungsdurchschnitt.</p>
+
+      <figure class="shot">
+        <img src="../../assets/img/people_gains.jpg" width="1012" height="804" alt="Gains-Diagramm: Anteil der gefundenen Kündigungen gegen Anteil der angesprochenen Beschäftigten, Modell gegen Abteilungsdurchschnitt" loading="lazy">
+        <figcaption>Getestet auf einem späteren Stichtag: wie viele Kündigungen die am höchsten bewertete Gruppe enthält.</figcaption>
+      </figure>
+
+      <p>Geschlecht und Alter werden für die Bewertung nicht genutzt, und das Modell wird gegen beide geprüft. Das Weglassen des Alters hat einen Preis: Das Modell bewertet Personen über 55 etwa viermal zu hoch (8,7 % vorhergesagt, 2,4 % tatsächlich). Ich zeige das im Bericht, statt es zu verstecken. Ob das Alter wieder aufgenommen wird, entscheiden HR und Betriebsrat, nicht die Analystin oder der Analyst allein.</p>
+
+      <h2>Ergebnisse</h2>
+      <ul>
+        <li>Die Fluktuation sank von 18,1 % im Jahr 2024 auf 14,3 % im Jahr 2025.</li>
+        <li>Ein Drittel der Kündigungen (63 von 185) passiert im ersten Jahr. Das weist auf Einstellung und Onboarding hin.</li>
+        <li>Die Fehlzeiten liegen insgesamt bei 6,3 % der geplanten Tage und in der Schichtarbeit bei 7,1 %, und der Januar liegt etwa doppelt so hoch wie der August.</li>
+        <li>Die Entgeltlücke zwischen Frauen und Männern liegt bei 4,8 % unbereinigt und 1,9 % bereinigt (95-%-Intervall 0,6–3,1 %) bei gleicher Hierarchiestufe, Abteilung, Betriebszugehörigkeit und gleichem Alter. Der größte Teil der unbereinigten Lücke kommt daher, dass weniger Frauen auf den obersten Stufen sind.</li>
+      </ul>
+
+      <h2>Grenzen</h2>
+      <p>Etwa 100 Kündigungen pro Jahr sind zu wenige, um die meisten Ursachen sicher zu bestimmen. Im Logit-Modell mit geclusterten Standardfehlern ist nur ein Effekt eindeutig: Personen über 55 kündigen seltener. Das Notebook sagt das offen. Die bereinigte Entgeltlücke kontrolliert außerdem für die Hierarchiestufe und verdeckt damit Unterschiede bei Beförderungen. Deshalb werden der unbereinigte und der bereinigte Wert beide berichtet.</p>
+
+      <h2>Was ich als Nächstes tun würde</h2>
+      <p>Ich würde die Pipeline zeitgesteuert laufen lassen und die Prüfergebnisse in den Bericht selbst schreiben, damit HR auf jeder Seite das Datum des letzten fehlerfreien Ladelaufs sieht. Mit echten Daten würde ich außerdem ein Überlebenszeitmodell für die Zeit bis zur Kündigung ergänzen. Es passt besser zum Ergebnis "erstes Jahr" als ein Ja oder Nein für zwölf Monate.</p>
+
+      <div class="cs-nav">
+        <a href="../plant-operations/">← Plant operations dashboard</a>
+        <a href="../sales-analytics/">Weiter: Sales analytics →</a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mohammad Haghjoo · <a href="https://www.linkedin.com/in/mhmmdhaghjoo/">LinkedIn</a> · <a href="https://github.com/mhmmdhaghjoo">GitHub</a></span>
+    <span>Synthetische Daten · <a href="https://github.com/mhmmdhaghjoo/people-analytics">Repository</a></span>
+  </div>
+</footer>
+</body>
+</html>

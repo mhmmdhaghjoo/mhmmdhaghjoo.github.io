@@ -210,3 +210,7 @@ footer a { color: var(--muted); }
   body { background: #fff; color: #111; }
   .nav, footer { display: none; }
 }
+
+/* Language switch */
+.nav ul a.lang { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.nav ul a.lang:hover { border-color: var(--muted); }

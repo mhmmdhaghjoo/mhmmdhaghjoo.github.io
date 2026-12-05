@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales analytics · Mohammad Haghjoo</title>
+<meta name="description" content="Fallstudie: eine jährliche Vertriebsanalyse in Python auf zwei Jahren öffentlicher Rechnungsdaten. KPIs, Preis-Mengen-Mix, ABC/XYZ, Kundensegmente und ein Prognosetest.">
+<meta property="og:title" content="Sales analytics · Fallstudie">
+<meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/og_sales.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="theme-color" content="#06101f">
+<link rel="alternate" hreflang="en" href="https://mhmmdhaghjoo.github.io/sales-analytics/">
+<link rel="alternate" hreflang="de" href="https://mhmmdhaghjoo.github.io/de/sales-analytics/">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<nav class="nav" aria-label="Hauptmenü">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="mark">MH</span>Mohammad Haghjoo</a>
+    <ul>
+      <li class="hide-sm"><a href="../#experience">Erfahrung</a></li>
+      <li><a href="../#projects" aria-current="page">Projekte</a></li>
+      <li><a href="../cv/">Lebenslauf</a></li>
+      <li class="hide-sm"><a href="../#contact">Kontakt</a></li>
+      <li><a class="lang" href="../../sales-analytics/" hreflang="en" lang="en">EN</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="cs-hero">
+    <div class="wrap">
+      <div class="crumb"><a href="../#projects">Projekte</a> / Sales analytics</div>
+      <h1>Sales analytics</h1>
+      <p class="lead">Die jährliche Vertriebsanalyse eines Online-Großhändlers, in Python auf zwei Jahren echter, öffentlicher Rechnungsdaten: Was hat sich verändert, warum, welche Kunden tragen das Geschäft, und wie gut hätte ein Plan sein können?</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/mhmmdhaghjoo/sales-analytics">Notebooks auf GitHub</a>
+      </div>
+      <div class="facts">
+        <div><b>~1 Mio.</b><span>Rechnungszeilen, zwei Vertriebsjahre</span></div>
+        <div><b>+1,9 %</b><span>Nettoumsatz, bei 7 % weniger Stück</span></div>
+        <div><b>22 %</b><span>der Produkte machen 80 % des Umsatzes</span></div>
+        <div><b>7 %</b><span>Monatsabweichung der besten Prognose</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <article class="article">
+      <h2>Die Frage</h2>
+      <p>Eine Vertriebsleiterin möchte am Jahresende eine kurze Liste von Antworten. Sind wir gewachsen? Was hat die Veränderung getrieben: Preis, Menge oder das Sortiment? Welche Kunden tragen das Geschäft? Und für das nächste Jahr: Welche Art der Planung hätte tatsächlich funktioniert?</p>
+      <p>Dieses Projekt beantwortet diese Fragen mit dem Datensatz Online Retail II aus dem UCI Machine Learning Repository: zwei Jahre Rechnungen eines britischen Online-Großhändlers, etwa eine Million Zeilen. Anders als bei meinen beiden anderen Projekten sind das echte Daten, veröffentlicht unter CC BY 4.0.</p>
+
+      <figure class="shot">
+        <img src="../../assets/img/sales_bridge.jpg" width="1386" height="692" alt="Umsatzbrücke von einem Vertriebsjahr zum nächsten, aufgeteilt in Menge, Preis, Mix und neue Produkte" loading="lazy">
+        <figcaption>Umsatzbrücke: Das bestehende Sortiment hat Menge verloren, neue Produkte haben das ausgeglichen.</figcaption>
+      </figure>
+
+      <h2>Zwei Sichten auf dieselben Daten</h2>
+      <p>Die erste Entscheidung betraf die Bereinigung. Das Vertriebsreporting muss Gastbestellungen und Stornierungen behalten, denn Nettoumsatz ist fakturiert minus storniert. Die Kundenanalyse braucht eine Kundennummer und entfernt deshalb beides. Ich habe zwei Sichten auf die Daten gebaut, jede mit eigenen Bereinigungsregeln, und beide protokollieren, wie viele Zeilen jede Regel entfernt.</p>
+      <p>Außerdem habe ich das Vertriebsjahr von Dezember bis November definiert, damit jede Weihnachtssaison in einem Jahr bleibt. Mit Kalenderjahren wäre die wichtigste Saison in zwei Hälften geteilt worden.</p>
+
+      <h2>Das Vorgehen</h2>
+      <p>Fünf Notebooks, jeweils mit ihren Ausgaben gespeichert, damit GitHub jede Tabelle und jedes Diagramm zeigt:</p>
+      <ol>
+        <li>KPIs je Vertriebsjahr: Nettoumsatz, Bestellungen, Bestellwert, Stornierungen und Länder.</li>
+        <li>Eine Preis-Mengen-Mix-Brücke und eine ABC/XYZ-Analyse des Sortiments. Die Teile der Brücke müssen zusammen die Gesamtveränderung ergeben, und ein Test prüft das.</li>
+        <li>Kohorten-Bindung und RFM-Segmente mit k-Means.</li>
+        <li>Wer kauft in den nächsten sechs Monaten: Regression und Klassifikation, verglichen mit einfachen Regeln.</li>
+        <li>Drei Prognosemethoden, getestet auf einem Halbjahr, das sie nicht kannten, danach Plan gegen Ist nach Monat und Land.</li>
+      </ol>
+
+      <h2>Eine Zahl, die zuerst falsch war</h2>
+      <div class="callout"><p>Die berichtete Stornoquote stieg von 2,6 % auf 3,1 %. Das sah nach einem Problem aus, das eine eigene Folie verdient. Bevor ich es berichtet habe, habe ich mir die größten Stornierungen angesehen. Eine Bestellung über 74.215 Gläser wurde innerhalb von 16 Minuten erfasst und storniert. Ohne Stornierungen am selben Tag ist die Quote sogar gesunken, von 1,8 % auf 1,6 %.</p></div>
+      <p>Dieselbe Gewohnheit hat bei der Brücke geholfen. Neue Produkte brachten £1,9 Mio. Das hätten alte Produkte unter neuen Nummern sein können. Eine Prüfung der Produktbeschreibungen zeigt, dass dies nur etwa 1 % des Effekts erklärt.</p>
+
+      <h2>Ergebnisse</h2>
+      <ul>
+        <li>Der Nettoumsatz wuchs um 1,9 %, aber die Stückzahl sank um 7 % und die Zahl der Bestellungen um 4 %. Das Wachstum kam aus größeren Bestellungen (+7 % Bestellwert) und aus dem Export (+14 %). Großbritannien, 84 % des Umsatzes, stagnierte.</li>
+        <li>Das bestehende Sortiment verlor £1,4 Mio. an Menge; neue Produkte brachten £1,9 Mio. Preisänderungen spielten fast keine Rolle.</li>
+        <li>22 % der Produkte machen 80 % des Umsatzes, und nur ein Drittel davon verkauft sich gleichmäßig. Die Hälfte des Sortiments macht 5 %.</li>
+        <li>Jeder fünfte Kunde bringt 73 % des Umsatzes, und ein Drittel der Kunden hat einmal gekauft und kam nie wieder.</li>
+      </ul>
+
+      <figure class="shot">
+        <img src="../../assets/img/sales_forecast.jpg" width="1400" height="686" alt="Prognose-Backtest: tatsächlicher Monatsumsatz gegen drei Prognosemethoden für Juni bis November" loading="lazy">
+        <figcaption>Prognosetest für Juni bis November, geplant "am 31. Mai" nur mit Daten bis zu diesem Tag.</figcaption>
+      </figure>
+
+      <h2>Der Prognosetest</h2>
+      <p>Ich habe den Plan so erstellt, als wäre heute der 31. Mai, und ihn mit Juni bis November verglichen. Die einfachste Methode, "gleicher Monat im Vorjahr", war besser als ein Trendplan und eine Regression auf Tagesumsätzen: 7 % durchschnittliche Monatsabweichung gegenüber 11–12 %. Wer den schwachen Frühling fortgeschrieben hätte, hätte die Weihnachtssaison zu niedrig geplant. Am Ende lagen Juni bis November 6,6 % über Plan; der September allein lag 20 % darüber, und der Export verursachte die Hälfte der Abweichung bei nur 16 % des Umsatzes.</p>
+
+      <h2>Grenzen</h2>
+      <p>Zwei Jahre Daten ergeben nur einen vollständigen Vorjahresvergleich und ein Backtest-Fenster, die Rangfolge der Prognosemethoden könnte sich also mit einem weiteren Jahr ändern. Die Daten enthalten keine Kosten, deshalb geht es um Umsatz, nicht um Marge.</p>
+
+      <h2>Was ich als Nächstes tun würde</h2>
+      <p>Ich würde die KPI-Tabelle und den Plan-Ist-Vergleich in einen kleinen Power-BI-Bericht auf den bereinigten Daten bringen, damit die Vertriebsleitung nach Land und Monat filtern kann, ohne ein Notebook zu öffnen. Außerdem würde ich den Prognosetest an mehreren Stichtagen wiederholen, um zu sehen, ob "gleicher Monat im Vorjahr" durchgehend gewinnt.</p>
+
+      <div class="cs-nav">
+        <a href="../people-analytics/">← People analytics</a>
+        <a href="../">Alle Projekte →</a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mohammad Haghjoo · <a href="https://www.linkedin.com/in/mhmmdhaghjoo/">LinkedIn</a> · <a href="https://github.com/mhmmdhaghjoo">GitHub</a></span>
+    <span>Daten: Chen, D. (2012), Online Retail II, UCI ML Repository, CC BY 4.0 · <a href="https://github.com/mhmmdhaghjoo/sales-analytics">Repository</a></span>
+  </div>
+</footer>
+</body>
+</html>
