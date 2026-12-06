@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy data pipeline in Microsoft Fabric · Mohammad Haghjoo</title>
+<meta name="description" content="Case study: a pipeline in Microsoft Fabric that loads German electricity data from the SMARD API every morning, checks it and feeds a Power BI report on a Direct Lake model.">
+<meta property="og:title" content="Energy data pipeline in Microsoft Fabric · case study">
+<meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/og_energy.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="theme-color" content="#06101f">
+<link rel="alternate" hreflang="en" href="https://mhmmdhaghjoo.github.io/energy-pipeline/">
+<link rel="alternate" hreflang="de" href="https://mhmmdhaghjoo.github.io/de/energy-pipeline/">
+<link rel="canonical" href="https://mhmmdhaghjoo.github.io/energy-pipeline/">
+<link rel="alternate" hreflang="x-default" href="https://mhmmdhaghjoo.github.io/energy-pipeline/">
+<meta property="og:description" content="Case study: a pipeline in Microsoft Fabric that loads German electricity data from the SMARD API every morning, checks it and feeds a Power BI report on a Direct Lake model.">
+<meta property="og:url" content="https://mhmmdhaghjoo.github.io/energy-pipeline/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="mark">MH</span>Mohammad Haghjoo</a>
+    <ul>
+      <li class="hide-sm"><a href="../#experience">Experience</a></li>
+      <li><a href="../#projects" aria-current="page">Projects</a></li>
+      <li><a href="../cv/">CV</a></li>
+      <li class="hide-sm"><a href="../#contact">Contact</a></li>
+      <li><a class="lang" href="../de/energy-pipeline/" hreflang="de" lang="de">DE</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="cs-hero">
+    <div class="wrap">
+      <div class="crumb"><a href="../#projects">Projects</a> / Energy data pipeline</div>
+      <h1>Energy data pipeline in Microsoft Fabric</h1>
+      <p class="lead">A pipeline that runs every morning on its own: it loads German electricity data from the Bundesnetzagentur, cleans it in a lakehouse, checks it, and feeds a Power BI report. Built and run in a Fabric workspace in December 2026.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/mhmmdhaghjoo/energy-pipeline-fabric">Code on GitHub</a>
+      </div>
+      <div class="facts">
+        <div><b>14</b><span>hourly series, five years of history</span></div>
+        <div><b>7</b><span>data checks at the end of every run</span></div>
+        <div><b>19 min</b><span>first load of about 3,600 files</span></div>
+        <div><b>07:00</b><span>daily run, Berlin time</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <article class="article">
+      <h2>The question</h2>
+      <p>My other projects analyse data that stands still. Most data work in a company is different: new data arrives every day, and someone has to make sure the report is right tomorrow morning without anyone touching it. I wanted to build that, with the tools many companies now use for it.</p>
+      <p>The data is public: hourly generation by energy source, grid load and residual load for Germany from SMARD, the electricity market platform of the Bundesnetzagentur, published under CC BY 4.0.</p>
+
+      <figure class="shot">
+        <img src="../assets/img/energy_overview.jpg" width="1400" height="771" alt="Power BI report: generation, renewable share, grid load, monthly renewable share and generation by source" loading="lazy">
+        <figcaption>The report reads the lakehouse tables directly (Direct Lake), so it shows the new data as soon as the pipeline has written it.</figcaption>
+      </figure>
+
+      <h2>The approach</h2>
+      <p>A Fabric data pipeline starts four notebooks in a row every morning. Each step runs only if the one before succeeded, and a failed step is tried once more after five minutes.</p>
+      <ol>
+        <li><b>Ingest:</b> download the last two weeks of all 14 series and keep the raw JSON unchanged. Loading two weeks again picks up late corrections.</li>
+        <li><b>Silver:</b> one typed table, one row per series and hour, in UTC. New data is merged in (Delta MERGE), so a reloaded week replaces its old values and nothing is counted twice.</li>
+        <li><b>Gold:</b> a star schema for reporting, with German local time.</li>
+        <li><b>Checks:</b> seven data checks, logged to a table. If one fails, the run fails and the report keeps the last good data.</li>
+      </ol>
+      <p>The semantic model, the measures and the report are created by code as well. Every Fabric item can be rebuilt in an empty workspace from the repository.</p>
+
+      <figure class="shot">
+        <img src="../assets/img/energy_run.jpg" width="1400" height="395" alt="Fabric monitoring view of the first pipeline run: four notebook steps, the data-check step failed once and succeeded on the retry" loading="lazy">
+        <figcaption>The first run: the check step failed once, then passed on the retry.</figcaption>
+      </figure>
+
+      <h2>What the checks found on the first run</h2>
+      <div class="callout"><p>The first full load failed its checks, for two real reasons. The nuclear series had stopped: Germany shut down its last nuclear plants on 15 April 2023. And residual load was negative in 954 hours, because wind and solar sometimes produce more than the grid uses. Both are facts about the data, not errors. The nuclear series is now marked as retired, and residual load may be negative; every other series still fails the run on a negative value.</p></div>
+      <p>The retry five minutes later passed with the corrected rules. Both runs stay in the check history, which the report shows on its second page.</p>
+
+      <figure class="shot">
+        <img src="../assets/img/energy_health.jpg" width="1400" height="771" alt="Pipeline health page: latest hour in the data, last check run, checks passed, grid load and residual load by month, and the check history" loading="lazy">
+        <figcaption>Pipeline health: how fresh the data is, whether the last checks passed, and every check result.</figcaption>
+      </figure>
+
+      <h2>Results</h2>
+      <ul>
+        <li>From December 2021 to December 2026, the data holds 2,471 TWh of generation; 51.2 % of it came from renewable sources.</li>
+        <li>In 954 hours, wind and solar alone produced more than the grid load.</li>
+        <li>The daily run loads two weeks; the first load took five years in 19 minutes, including the retry.</li>
+      </ul>
+
+      <h2>Limits</h2>
+      <p>The workspace runs on a Fabric trial capacity, so the daily schedule ends in February 2027. Wholesale prices are not included, because I could not confirm that they fall under the same licence. The notebooks are versioned in Git as code; Fabric's own Git integration was not used.</p>
+
+      <h2>What I'd do next</h2>
+      <p>Add an alert when a run fails, so the owner hears about it before the report users do. And add the day-ahead prices once their licence is clear, to show which plants are running in hours with negative prices.</p>
+
+      <div class="cs-nav">
+        <a href="../sales-analytics/">← Sales analytics</a>
+        <a href="../">All projects →</a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mohammad Haghjoo · <a href="https://www.linkedin.com/in/mhmmdhaghjoo/">LinkedIn</a> · <a href="https://github.com/mhmmdhaghjoo">GitHub</a></span>
+    <span>Data: Bundesnetzagentur | SMARD.de, CC BY 4.0 · <a href="https://github.com/mhmmdhaghjoo/energy-pipeline-fabric">Repository</a></span>
+  </div>
+</footer>
+</body>
+</html>

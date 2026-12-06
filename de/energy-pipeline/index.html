@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energiedaten-Pipeline in Microsoft Fabric · Mohammad Haghjoo</title>
+<meta name="description" content="Fallstudie: Eine Pipeline in Microsoft Fabric lädt jeden Morgen deutsche Stromdaten über die SMARD-API, prüft sie und versorgt einen Power-BI-Bericht auf einem Direct-Lake-Modell.">
+<meta property="og:title" content="Energiedaten-Pipeline in Microsoft Fabric · Fallstudie">
+<meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/og_energy.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="theme-color" content="#06101f">
+<link rel="alternate" hreflang="en" href="https://mhmmdhaghjoo.github.io/energy-pipeline/">
+<link rel="alternate" hreflang="de" href="https://mhmmdhaghjoo.github.io/de/energy-pipeline/">
+<link rel="canonical" href="https://mhmmdhaghjoo.github.io/de/energy-pipeline/">
+<link rel="alternate" hreflang="x-default" href="https://mhmmdhaghjoo.github.io/energy-pipeline/">
+<meta property="og:description" content="Fallstudie: Eine Pipeline in Microsoft Fabric lädt jeden Morgen deutsche Stromdaten über die SMARD-API, prüft sie und versorgt einen Power-BI-Bericht auf einem Direct-Lake-Modell.">
+<meta property="og:url" content="https://mhmmdhaghjoo.github.io/de/energy-pipeline/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<nav class="nav" aria-label="Hauptmenü">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="mark">MH</span>Mohammad Haghjoo</a>
+    <ul>
+      <li class="hide-sm"><a href="../#experience">Erfahrung</a></li>
+      <li><a href="../#projects" aria-current="page">Projekte</a></li>
+      <li><a href="../cv/">Lebenslauf</a></li>
+      <li class="hide-sm"><a href="../#contact">Kontakt</a></li>
+      <li><a class="lang" href="../../energy-pipeline/" hreflang="en" lang="en">EN</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="cs-hero">
+    <div class="wrap">
+      <div class="crumb"><a href="../#projects">Projekte</a> / Energiedaten-Pipeline</div>
+      <h1>Energiedaten-Pipeline in Microsoft Fabric</h1>
+      <p class="lead">Eine Pipeline, die jeden Morgen von selbst läuft: Sie lädt deutsche Stromdaten der Bundesnetzagentur, bereinigt sie in einem Lakehouse, prüft sie und versorgt einen Power-BI-Bericht. Gebaut und betrieben in einem Fabric-Arbeitsbereich im Dezember 2026.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/mhmmdhaghjoo/energy-pipeline-fabric">Code auf GitHub</a>
+      </div>
+      <div class="facts">
+        <div><b>14</b><span>stündliche Reihen, fünf Jahre Historie</span></div>
+        <div><b>7</b><span>Datenprüfungen am Ende jedes Laufs</span></div>
+        <div><b>19 Min.</b><span>erstes Laden von etwa 3.600 Dateien</span></div>
+        <div><b>07:00</b><span>täglicher Lauf, Berliner Zeit</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <article class="article">
+      <h2>Die Frage</h2>
+      <p>Meine anderen Projekte analysieren Daten, die sich nicht mehr ändern. Datenarbeit im Unternehmen sieht meist anders aus: Jeden Tag kommen neue Daten, und jemand muss dafür sorgen, dass der Bericht morgen früh stimmt, ohne dass jemand Hand anlegt. Genau das wollte ich bauen, mit den Werkzeugen, die viele Unternehmen heute dafür nutzen.</p>
+      <p>Die Daten sind öffentlich: stündliche Erzeugung nach Energieträger, Netzlast und Residuallast für Deutschland von SMARD, der Strommarktplattform der Bundesnetzagentur, veröffentlicht unter CC BY 4.0.</p>
+
+      <figure class="shot">
+        <img src="../../assets/img/energy_overview.jpg" width="1400" height="771" alt="Power-BI-Bericht: Erzeugung, Anteil erneuerbarer Energien, Netzlast, monatlicher Anteil erneuerbarer Energien und Erzeugung nach Energieträger" loading="lazy">
+        <figcaption>Der Bericht liest die Lakehouse-Tabellen direkt (Direct Lake) und zeigt neue Daten, sobald die Pipeline sie geschrieben hat.</figcaption>
+      </figure>
+
+      <h2>Das Vorgehen</h2>
+      <p>Eine Fabric-Datenpipeline startet jeden Morgen vier Notebooks nacheinander. Jeder Schritt läuft nur, wenn der vorherige erfolgreich war, und ein fehlgeschlagener Schritt wird nach fünf Minuten einmal wiederholt.</p>
+      <ol>
+        <li><b>Laden:</b> die letzten zwei Wochen aller 14 Reihen abrufen und das JSON unverändert speichern. Durch das erneute Laden von zwei Wochen kommen nachträgliche Korrekturen mit.</li>
+        <li><b>Silver:</b> eine typisierte Tabelle, eine Zeile je Reihe und Stunde, in UTC. Neue Daten werden per Delta MERGE eingespielt, sodass eine neu geladene Woche ihre alten Werte ersetzt und nichts doppelt zählt.</li>
+        <li><b>Gold:</b> ein Sternschema für das Reporting, mit deutscher Ortszeit.</li>
+        <li><b>Prüfungen:</b> sieben Datenprüfungen, protokolliert in einer Tabelle. Schlägt eine fehl, schlägt der Lauf fehl und der Bericht behält die letzten guten Daten.</li>
+      </ol>
+      <p>Auch das Semantikmodell, die Measures und der Bericht entstehen per Code. Jedes Fabric-Element lässt sich aus dem Repository in einem leeren Arbeitsbereich neu aufbauen.</p>
+
+      <figure class="shot">
+        <img src="../../assets/img/energy_run.jpg" width="1400" height="395" alt="Fabric-Überwachung des ersten Pipeline-Laufs: vier Notebook-Schritte, der Prüfschritt schlug einmal fehl und lief bei der Wiederholung durch" loading="lazy">
+        <figcaption>Der erste Lauf: Der Prüfschritt schlug einmal fehl und lief bei der Wiederholung durch.</figcaption>
+      </figure>
+
+      <h2>Was die Prüfungen beim ersten Lauf gefunden haben</h2>
+      <div class="callout"><p>Beim ersten vollständigen Laden schlugen die Prüfungen fehl, aus zwei echten Gründen. Die Reihe Kernenergie lieferte nichts mehr: Deutschland hat am 15. April 2023 seine letzten Kernkraftwerke abgeschaltet. Und die Residuallast war in 954 Stunden negativ, weil Wind und Sonne manchmal mehr erzeugen, als das Netz verbraucht. Beides sind Tatsachen in den Daten, keine Fehler. Die Reihe Kernenergie ist jetzt als stillgelegt markiert, und die Residuallast darf negativ sein; bei allen anderen Reihen lässt ein negativer Wert den Lauf weiterhin scheitern.</p></div>
+      <p>Die Wiederholung fünf Minuten später lief mit den korrigierten Regeln durch. Beide Läufe bleiben in der Prüfhistorie, die der Bericht auf seiner zweiten Seite zeigt.</p>
+
+      <figure class="shot">
+        <img src="../../assets/img/energy_health.jpg" width="1400" height="771" alt="Seite zum Zustand der Pipeline: letzte Stunde in den Daten, letzter Prüflauf, bestandene Prüfungen, Netzlast und Residuallast je Monat und Prüfhistorie" loading="lazy">
+        <figcaption>Zustand der Pipeline: wie aktuell die Daten sind, ob die letzten Prüfungen bestanden wurden, und jedes Prüfergebnis.</figcaption>
+      </figure>
+
+      <h2>Ergebnisse</h2>
+      <ul>
+        <li>Von Dezember 2021 bis Dezember 2026 enthalten die Daten 2.471 TWh Erzeugung; 51,2 % davon kamen aus erneuerbaren Quellen.</li>
+        <li>In 954 Stunden erzeugten Wind und Sonne allein mehr, als das Netz verbrauchte.</li>
+        <li>Der tägliche Lauf lädt zwei Wochen; das erste Laden von fünf Jahren dauerte 19 Minuten, einschließlich der Wiederholung.</li>
+      </ul>
+
+      <h2>Grenzen</h2>
+      <p>Der Arbeitsbereich läuft auf einer Fabric-Testkapazität, daher endet der tägliche Zeitplan im Februar 2027. Großhandelspreise sind nicht enthalten, weil ich nicht bestätigen konnte, dass sie unter dieselbe Lizenz fallen. Die Notebooks sind als Code in Git versioniert; die Git-Integration von Fabric selbst wurde nicht genutzt.</p>
+
+      <h2>Was ich als Nächstes tun würde</h2>
+      <p>Eine Benachrichtigung bei einem fehlgeschlagenen Lauf, damit der Verantwortliche davon erfährt, bevor es die Nutzer des Berichts merken. Und die Day-Ahead-Preise, sobald ihre Lizenz geklärt ist, um zu zeigen, welche Kraftwerke in Stunden mit negativen Preisen laufen.</p>
+
+      <div class="cs-nav">
+        <a href="../sales-analytics/">← Sales analytics</a>
+        <a href="../">Alle Projekte →</a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mohammad Haghjoo · <a href="https://www.linkedin.com/in/mhmmdhaghjoo/">LinkedIn</a> · <a href="https://github.com/mhmmdhaghjoo">GitHub</a></span>
+    <span>Daten: Bundesnetzagentur | SMARD.de, CC BY 4.0 · <a href="https://github.com/mhmmdhaghjoo/energy-pipeline-fabric">Repository</a></span>
+  </div>
+</footer>
+</body>
+</html>
