@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>People analytics · Mohammad Haghjoo</title>
-<meta name="description" content="Case study: an HR reporting pipeline in Python, SQL and Power BI on synthetic data. Cleaning, eight data checks, a resignation-risk model and a pay-gap analysis.">
+<meta name="description" content="Case study: an HR reporting pipeline in Python, SQL Server (T-SQL) and Power BI on synthetic data. Cleaning, eight data checks, a resignation-risk model and a pay-gap analysis.">
 <meta property="og:title" content="People analytics · case study">
 <meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/og_people.jpg">
 <meta property="og:image:width" content="1200">
@@ -14,7 +14,7 @@
 <link rel="alternate" hreflang="de" href="https://mhmmdhaghjoo.github.io/de/people-analytics/">
 <link rel="canonical" href="https://mhmmdhaghjoo.github.io/people-analytics/">
 <link rel="alternate" hreflang="x-default" href="https://mhmmdhaghjoo.github.io/people-analytics/">
-<meta property="og:description" content="Case study: an HR reporting pipeline in Python, SQL and Power BI on synthetic data. Cleaning, eight data checks, a resignation-risk model and a pay-gap analysis.">
+<meta property="og:description" content="Case study: an HR reporting pipeline in Python, SQL Server (T-SQL) and Power BI on synthetic data. Cleaning, eight data checks, a resignation-risk model and a pay-gap analysis.">
 <meta property="og:url" content="https://mhmmdhaghjoo.github.io/people-analytics/">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
@@ -42,7 +42,7 @@
     <div class="wrap">
       <div class="crumb"><a href="../#projects">Projects</a> / People analytics</div>
       <h1>People analytics</h1>
-      <p class="lead">An HR reporting pipeline for a fictional manufacturer with about 800 employees: Python cleans the exports, a SQL database holds the model and the checks, Power BI reports on it.</p>
+      <p class="lead">An HR reporting pipeline for a fictional manufacturer with about 800 employees: Python cleans the exports, a SQL Server database holds the model and the checks, Power BI reports on it.</p>
       <div class="btns">
         <a class="btn primary" href="https://github.com/mhmmdhaghjoo/people-analytics">Code, notebook and report on GitHub</a>
       </div>
@@ -72,16 +72,16 @@
 
       <h2>The approach</h2>
       <ol>
-        <li><strong>Star schema in SQL.</strong> Dimensions for date, department and employee; facts for headcount, hires, exits and absence.</li>
+        <li><strong>Star schema in T-SQL.</strong> Dimensions for date, department and employee; facts for headcount, hires, exits and absence.</li>
         <li><strong>Eight data checks.</strong> They run after every load, and the run stops if one fails. The most useful one compares stock and flow: each month's closing headcount must equal last month's headcount plus hires minus leavers.</li>
         <li><strong>Analysis in Python.</strong> A resignation-risk model and a pay-gap regression read from the database and write their results back to a mart schema.</li>
         <li><strong>Power BI.</strong> Five pages for HR and managers on a model with 24 DAX measures, stored as a Power BI project so changes are visible in Git.</li>
       </ol>
-      <p>One command runs the whole chain in about five seconds, and six pytest tests cover the cleaning and analysis helpers.</p>
+      <p>One command runs the whole chain, and six pytest tests cover the cleaning and analysis helpers. GitHub Actions repeats the run on every push in a temporary SQL Server container and compares 30 results.</p>
       <div class="callout"><p>The checks paid off while I was building the project. The leaver count in the exit table did not match the source file: nine people who left in January 2024, before the first export, had been dropped silently by an inner join. A check caught it, and they are now kept and counted.</p></div>
 
       <h2>The resignation model</h2>
-      <p>The features come from a SQL function that returns only what was known on a cutoff date, plus whether the person resigned in the next twelve months. I trained on three quarter-end dates in 2024 and tested on 31 December 2024. A random split would have put the same person in both the training and the test data, and the test score would have looked better than it is. The time split is not fully clean either: the outcome windows of the last training date and the test date overlap by nine months, and I picked the better model on this test, so 0.74 is an upper estimate.</p>
+      <p>The features come from a T-SQL function that returns only what was known on a cutoff date, plus whether the person resigned in the next twelve months. I trained on three quarter-end dates in 2024 and tested on 31 December 2024. A random split would have put the same person in both the training and the test data, and the test score would have looked better than it is. The time split is not fully clean either: the outcome windows of the last training date and the test date overlap by nine months, and I picked the better model on this test, so 0.74 is an upper estimate.</p>
       <p>On that later date the model has an AUC of 0.74. The 20 % of employees it rates highest include 43 % of the people who resigned, against 28 % for a simple department average.</p>
 
       <figure class="shot">
