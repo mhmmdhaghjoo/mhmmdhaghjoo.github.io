@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plant operations dashboard · Mohammad Haghjoo</title>
-<meta name="description" content="Fallstudie: ein Power-BI-Bericht auf PostgreSQL für ein fiktives Stickstoffdünger-Werk. Produktion gegen Plan, Stillstände und Energieverbrauch auf zwei Jahren synthetischer Daten.">
+<meta name="description" content="Fallstudie: ein Power-BI-Bericht auf einer SQL-Datenbank für ein fiktives Stickstoffdünger-Werk. Produktion gegen Plan, Stillstände und Energieverbrauch auf zwei Jahren synthetischer Daten.">
 <meta property="og:title" content="Plant operations dashboard · Fallstudie">
 <meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/og_plant.jpg">
 <meta property="og:image:width" content="1200">
@@ -14,7 +14,7 @@
 <link rel="alternate" hreflang="de" href="https://mhmmdhaghjoo.github.io/de/plant-operations/">
 <link rel="canonical" href="https://mhmmdhaghjoo.github.io/de/plant-operations/">
 <link rel="alternate" hreflang="x-default" href="https://mhmmdhaghjoo.github.io/plant-operations/">
-<meta property="og:description" content="Fallstudie: ein Power-BI-Bericht auf PostgreSQL für ein fiktives Stickstoffdünger-Werk. Produktion gegen Plan, Stillstände und Energieverbrauch auf zwei Jahren synthetischer Daten.">
+<meta property="og:description" content="Fallstudie: ein Power-BI-Bericht auf einer SQL-Datenbank für ein fiktives Stickstoffdünger-Werk. Produktion gegen Plan, Stillstände und Energieverbrauch auf zwei Jahren synthetischer Daten.">
 <meta property="og:url" content="https://mhmmdhaghjoo.github.io/de/plant-operations/">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="de_DE">
@@ -42,7 +42,7 @@
     <div class="wrap">
       <div class="crumb"><a href="../#projects">Projekte</a> / Plant operations dashboard</div>
       <h1>Plant operations dashboard</h1>
-      <p class="lead">Ein Management-Bericht für ein fiktives Stickstoffdünger-Werk: Produktion gegen Plan, Stillstände und Energieverbrauch, erstellt mit PostgreSQL und Power BI auf zwei Jahren synthetischer Daten.</p>
+      <p class="lead">Ein Management-Bericht für ein fiktives Stickstoffdünger-Werk: Produktion gegen Plan, Stillstände und Energieverbrauch, erstellt mit SQL und Power BI auf zwei Jahren synthetischer Daten.</p>
       <div class="btns">
         <a class="btn primary" href="https://github.com/mhmmdhaghjoo/plant-operations-dashboard">Code und Bericht auf GitHub</a>
       </div>
@@ -68,7 +68,7 @@
 
       <h2>Die Daten</h2>
       <p>Der Generator schreibt die Dateien, die ein echtes Werk exportieren würde, mit ihren typischen Eigenheiten. Das Schichtbuch wird von Schichtleitern eingetippt, mit persischen Datumsangaben als Text, und etwa 4 % der Zeilen enthalten persische Ziffern. Die Energiezähler exportieren ISO-Datumsangaben. Das Stillstandsprotokoll speichert Start- und Endzeit, und manche Stillstände gehen über Mitternacht. Es gibt doppelte Schichteinträge und Anlagencodes wie <code>nh3</code>, <code> NH3</code> und <code>A.N.</code> für dieselbe Anlage.</p>
-      <p>Alles landet zuerst als Text in einem Staging-Schema, genau so wie exportiert. Ein Transformationsskript bereinigt es dann zu einem Sternschema in PostgreSQL. Die Haupttabelle hat eine Zeile pro Anlage und Tag: Produktion, Betriebsstunden, ungeplante Stillstände, Gas, Strom und Dampf. Dazu kommen eine Datumstabelle mit beiden Kalendern, eine Anlagentabelle mit Auslegungskapazität und Energienormen, die Stillstandsereignisse und der Monatsplan.</p>
+      <p>Alles landet zuerst als Text in einem Staging-Schema, genau so wie exportiert. Ein Transformationsskript bereinigt es dann zu einem Sternschema in SQL. Die Haupttabelle hat eine Zeile pro Anlage und Tag: Produktion, Betriebsstunden, ungeplante Stillstände, Gas, Strom und Dampf. Dazu kommen eine Datumstabelle mit beiden Kalendern, eine Anlagentabelle mit Auslegungskapazität und Energienormen, die Stillstandsereignisse und der Monatsplan.</p>
 
       <h2>Der schwierige Teil: zwei Kalender</h2>
       <p>Das Werk plant in persischen Monaten, und sein Geschäftsjahr beginnt um den 21. März. Power BI denkt in gregorianischen Monaten. Ein persischer Monat passt nie genau auf einen gregorianischen, und die eingebaute Zeitintelligenz von Power BI nutzt still den gregorianischen Kalender. Ein Measure für den "Vormonat" hätte die falschen Tage verglichen, ohne jede Fehlermeldung.</p>
