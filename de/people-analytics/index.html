@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>People analytics · Mohammad Haghjoo</title>
-<meta name="description" content="Fallstudie: eine HR-Reporting-Pipeline mit Python, PostgreSQL und Power BI auf synthetischen Daten. Bereinigung, acht Datenprüfungen, ein Fluktuationsrisiko-Modell und eine Analyse der Entgeltlücke.">
+<meta name="description" content="Fallstudie: eine HR-Reporting-Pipeline mit Python, SQL und Power BI auf synthetischen Daten. Bereinigung, acht Datenprüfungen, ein Fluktuationsrisiko-Modell und eine Analyse der Entgeltlücke.">
 <meta property="og:title" content="People analytics · Fallstudie">
 <meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/og_people.jpg">
 <meta property="og:image:width" content="1200">
@@ -14,7 +14,7 @@
 <link rel="alternate" hreflang="de" href="https://mhmmdhaghjoo.github.io/de/people-analytics/">
 <link rel="canonical" href="https://mhmmdhaghjoo.github.io/de/people-analytics/">
 <link rel="alternate" hreflang="x-default" href="https://mhmmdhaghjoo.github.io/people-analytics/">
-<meta property="og:description" content="Fallstudie: eine HR-Reporting-Pipeline mit Python, PostgreSQL und Power BI auf synthetischen Daten. Bereinigung, acht Datenprüfungen, ein Fluktuationsrisiko-Modell und eine Analyse der Entgeltlücke.">
+<meta property="og:description" content="Fallstudie: eine HR-Reporting-Pipeline mit Python, SQL und Power BI auf synthetischen Daten. Bereinigung, acht Datenprüfungen, ein Fluktuationsrisiko-Modell und eine Analyse der Entgeltlücke.">
 <meta property="og:url" content="https://mhmmdhaghjoo.github.io/de/people-analytics/">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="de_DE">
@@ -42,7 +42,7 @@
     <div class="wrap">
       <div class="crumb"><a href="../#projects">Projekte</a> / People analytics</div>
       <h1>People analytics</h1>
-      <p class="lead">Eine HR-Reporting-Pipeline für einen fiktiven Hersteller mit etwa 800 Beschäftigten: Python bereinigt die Exporte, PostgreSQL enthält das Modell und die Prüfungen, Power BI setzt darauf auf.</p>
+      <p class="lead">Eine HR-Reporting-Pipeline für einen fiktiven Hersteller mit etwa 800 Beschäftigten: Python bereinigt die Exporte, eine SQL-Datenbank enthält das Modell und die Prüfungen, Power BI setzt darauf auf.</p>
       <div class="btns">
         <a class="btn primary" href="https://github.com/mhmmdhaghjoo/people-analytics">Code, Notebook und Bericht auf GitHub</a>
       </div>
@@ -72,7 +72,7 @@
 
       <h2>Das Vorgehen</h2>
       <ol>
-        <li><strong>Sternschema in PostgreSQL.</strong> Dimensionen für Datum, Abteilung und Beschäftigte; Fakten für Personalbestand, Eintritte, Austritte und Fehlzeiten.</li>
+        <li><strong>Sternschema in SQL.</strong> Dimensionen für Datum, Abteilung und Beschäftigte; Fakten für Personalbestand, Eintritte, Austritte und Fehlzeiten.</li>
         <li><strong>Acht Datenprüfungen.</strong> Sie laufen nach jedem Ladelauf, und der Lauf stoppt, wenn eine fehlschlägt. Die nützlichste vergleicht Bestand und Bewegung: Der Personalbestand am Monatsende muss dem Bestand des Vormonats plus Eintritte minus Austritte entsprechen.</li>
         <li><strong>Analyse in Python.</strong> Ein Fluktuationsrisiko-Modell und eine Regression zur Entgeltlücke lesen aus der Datenbank und schreiben ihre Ergebnisse in ein Mart-Schema zurück.</li>
         <li><strong>Power BI.</strong> Fünf Seiten für HR und Führungskräfte auf einem Modell mit 24 DAX-Measures, gespeichert als Power-BI-Projekt, damit Änderungen in Git sichtbar sind.</li>
