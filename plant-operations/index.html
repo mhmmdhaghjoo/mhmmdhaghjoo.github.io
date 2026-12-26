@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plant operations dashboard · Mohammad Haghjoo</title>
-<meta name="description" content="Case study: a Power BI report on PostgreSQL for a fictional nitrogen-fertilizer plant. Production against plan, downtime and energy use on two years of synthetic data.">
+<meta name="description" content="Case study: a Power BI report on a SQL database for a fictional nitrogen-fertilizer plant. Production against plan, downtime and energy use on two years of synthetic data.">
 <meta property="og:title" content="Plant operations dashboard · case study">
 <meta property="og:image" content="https://mhmmdhaghjoo.github.io/assets/img/og_plant.jpg">
 <meta property="og:image:width" content="1200">
@@ -14,7 +14,7 @@
 <link rel="alternate" hreflang="de" href="https://mhmmdhaghjoo.github.io/de/plant-operations/">
 <link rel="canonical" href="https://mhmmdhaghjoo.github.io/plant-operations/">
 <link rel="alternate" hreflang="x-default" href="https://mhmmdhaghjoo.github.io/plant-operations/">
-<meta property="og:description" content="Case study: a Power BI report on PostgreSQL for a fictional nitrogen-fertilizer plant. Production against plan, downtime and energy use on two years of synthetic data.">
+<meta property="og:description" content="Case study: a Power BI report on a SQL database for a fictional nitrogen-fertilizer plant. Production against plan, downtime and energy use on two years of synthetic data.">
 <meta property="og:url" content="https://mhmmdhaghjoo.github.io/plant-operations/">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
@@ -42,7 +42,7 @@
     <div class="wrap">
       <div class="crumb"><a href="../#projects">Projects</a> / Plant operations dashboard</div>
       <h1>Plant operations dashboard</h1>
-      <p class="lead">A management report for a fictional nitrogen-fertilizer plant: production against plan, downtime and energy use, built with PostgreSQL and Power BI on two years of synthetic data.</p>
+      <p class="lead">A management report for a fictional nitrogen-fertilizer plant: production against plan, downtime and energy use, built with SQL and Power BI on two years of synthetic data.</p>
       <div class="btns">
         <a class="btn primary" href="https://github.com/mhmmdhaghjoo/plant-operations-dashboard">Code and report on GitHub</a>
       </div>
@@ -68,7 +68,7 @@
 
       <h2>The data</h2>
       <p>The generator writes the files a real plant would export, with their real habits. The shift log is typed in by supervisors, with Jalali dates as text, and about 4 % of the rows use Persian digits. The energy meters export ISO dates. The downtime log records start and end timestamps, and some stops run across midnight. There are duplicate shift entries and unit codes such as <code>nh3</code>, <code> NH3</code> and <code>A.N.</code> for the same unit.</p>
-      <p>Everything lands in a staging schema as text, exactly as exported. A transform script then cleans it into a star schema in PostgreSQL. The main table has one row per unit per day: production, operating hours, unplanned downtime, gas, power and steam. Around it sit a date table with both calendars, a unit table with design capacity and energy norms, the downtime events and the monthly plan.</p>
+      <p>Everything lands in a staging schema as text, exactly as exported. A transform script then cleans it into a star schema in SQL. The main table has one row per unit per day: production, operating hours, unplanned downtime, gas, power and steam. Around it sit a date table with both calendars, a unit table with design capacity and energy norms, the downtime events and the monthly plan.</p>
 
       <h2>The hard part: two calendars</h2>
       <p>The plant plans in Jalali months, and its fiscal year starts around 21 March. Power BI thinks in Gregorian months. A Jalali month never lines up with a Gregorian one, and Power BI's built-in time intelligence quietly uses the Gregorian calendar. A "previous month" measure would have compared the wrong days without any error message.</p>
